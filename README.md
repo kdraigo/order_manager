@@ -27,6 +27,11 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
   - an entry that has not filled after 24 hours is cancelled;
   - the entries it follows are kept in `state_dir/resting-plans.json`, so a restart carries on;
   - `limits.max_limit_gap` sets how far from the price a limit may rest (0 turns limit entries off).
+- **The positions it opens are followed until they are closed** (Binance):
+  - several targets (up to 4), each taking its part of the position, for example half, a quarter, and the rest;
+  - optionally, the stop moves to the entry once the first target fills, unless the price is back at the entry or the stop is past it already;
+  - a target that could not be placed is placed again;
+  - once the position is closed, by its stop, its last target or by hand, whatever still rests on the contract is cancelled (Binance does not cancel one exit when the other fills).
 
 kdraigo never sees the exchange key. kdraigo and the AI cannot change your limits: they live in a file on this server.
 
