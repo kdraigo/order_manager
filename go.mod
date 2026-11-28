@@ -3,7 +3,7 @@ module github.com/kdraigo/order_manager
 go 1.25.9
 
 require (
-	github.com/kdraigo/dev_sdk v1.14.0-rc.1
+	github.com/kdraigo/dev_sdk v1.14.0-rc.2
 	github.com/stretchr/testify v1.10.0
 	gopkg.in/yaml.v3 v3.0.1
 )

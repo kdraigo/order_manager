@@ -127,7 +127,10 @@ func run(ctx context.Context, path string, check bool, logger *log.Logger) error
 	server := ordermanager.HTTPServer{Endpoint: s.manager.Kdraigo.Endpoint, KeyID: key.KeyID, PrivateKey: key.PrivateKey, Kind: ordermanager.KindManager}
 	exec := ordermanager.New(oc, server, ordermanager.LiveVenues(oc, s.keys), journal, id, logger.Printf).
 		WithConsole(console).
-		WithHost("the order manager " + s.manager.Name)
+		WithHost("the order manager " + s.manager.Name).
+		// It reports its state for the Chart page and takes the user's own
+		// orders from it (Slice 2).
+		AsManager(s.manager.Name)
 
 	logger.Printf("order-manager %s: %q on %s %s, session %s", version, s.manager.Name, oc.Venue, oc.Network, id)
 	exec.Run(ctx)
