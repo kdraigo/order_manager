@@ -1,1 +1,97 @@
 # order_manager
+
+Your own order manager for [kdraigo](https://kdraigo.com): a small program on a server of yours that holds your exchange key and places the orders you and your AI make on kdraigo. It stays on while your computer is closed.
+
+It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its own. The same executor runs inside the local `kdraigo-mcp` while your computer is on.
+
+## What it does
+
+- Connects to kdraigo **outbound only**: it listens on no port.
+- Declares itself a live session of kind `order_manager`, with heartbeats, so the Live page and the Chart page see it while it runs.
+- When your AI proposes an order from one of your position drawings:
+  - kdraigo reads the drawing and sends the plan here;
+  - the manager builds the exact order on **this account's** numbers (price, contract rules, balance, positions) and **your limits in this server's file**;
+  - you confirm it on kdraigo.com or in Telegram;
+  - the manager checks it again, places it, and reads it back from the exchange.
+- Every order is checked against your limits before it is placed:
+  - risk per trade, and per market;
+  - position value and leverage;
+  - open positions;
+  - daily loss;
+  - orders per day, allowed markets, minimum reward to risk.
+- A journal keeps an order from being placed twice, including across a crash.
+
+kdraigo never sees the exchange key. kdraigo and the AI cannot change your limits: they live in a file on this server.
+
+## Install
+
+Build it (Go 1.25.9):
+
+```sh
+go install github.com/kdraigo/order_manager/cmd/order-manager@latest
+sudo install -m 755 ~/go/bin/order-manager /usr/local/bin/order-manager
+```
+
+Create its user and folder:
+
+```sh
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin kdraigo-om
+sudo install -d -m 750 -o root -g kdraigo-om /etc/kdraigo-om
+sudo cp deploy/examples/manager.yaml deploy/examples/orders.yaml /etc/kdraigo-om/
+```
+
+### The exchange key
+
+Use an exchange **sub-account of its own**, never one a bot trades on.
+
+1. Generate an Ed25519 key **on this server**. The private key never leaves it:
+
+   ```sh
+   sudo sh -c 'umask 077 && openssl genpkey -algorithm ed25519 -out /etc/kdraigo-om/exchange-private.pem'
+   sudo openssl pkey -in /etc/kdraigo-om/exchange-private.pem -pubout
+   ```
+
+2. On the exchange, create an API key from that public key ("self-generated"). Give it:
+   - futures trading only;
+   - **no withdrawals, no transfers**;
+   - an IP whitelist with **this server's address only**.
+3. Write `/etc/kdraigo-om/exchange-key.yaml` with `api_key` (the exchange's key id) and `api_secret` (the PEM private key). Set mode 600, owner `kdraigo-om`.
+
+### The kdraigo key
+
+Create an API key on kdraigo.com/account for this manager. Write `/etc/kdraigo-om/kdraigo.key` with `key_id` and `private_key`. Set mode 600, owner `kdraigo-om`.
+
+### Check, then run
+
+```sh
+sudo -u kdraigo-om order-manager --config /etc/kdraigo-om/manager.yaml --check
+sudo cp deploy/systemd/kdraigo-order-manager.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now kdraigo-order-manager
+journalctl -u kdraigo-order-manager -f
+```
+
+`--check` reads every file and key, and prints what would run and the limits it keeps.
+
+**Real money:** set `network: mainnet` in `orders.yaml`, and put `KDRAIGO_LIVE_ARMED=1` in `/etc/kdraigo-om/env` (owned by root, mode 600). Without it, a mainnet file is refused at start.
+
+## Stopping it
+
+| What you do | What happens |
+|---|---|
+| `sudo systemctl stop kdraigo-order-manager` | The orders already on the exchange stay, so open positions keep their stops. |
+| Delete the API key on the exchange | Everything stops at once. |
+| Leave auto-place off | Nothing new is placed without your yes. |
+| Reach `max_daily_loss` | New entries are blocked by themselves. |
+
+## Files
+
+| File | What it is |
+|---|---|
+| `/etc/kdraigo-om/manager.yaml` | name, state folder, kdraigo endpoint and key |
+| `/etc/kdraigo-om/orders.yaml` | venue, network, exchange key file, limits ([example](deploy/examples/orders.yaml)) |
+| `/etc/kdraigo-om/env` | `KDRAIGO_LIVE_ARMED=1` for real money |
+| `/var/lib/kdraigo-om/` | journal, live-console session, lock |
+
+## License
+
+MIT

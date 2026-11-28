@@ -1,0 +1,49 @@
+[Unit]
+Description=kdraigo order manager
+Documentation=https://github.com/kdraigo/order_manager
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kdraigo-om
+Group=kdraigo-om
+ExecStart=/usr/local/bin/order-manager --config /etc/kdraigo-om/manager.yaml
+# Real money: put KDRAIGO_LIVE_ARMED=1 in this file (owned by root, mode
+# 600). Without it a mainnet orders file is refused at start.
+EnvironmentFile=-/etc/kdraigo-om/env
+Restart=on-failure
+RestartSec=10
+# A stop sends SIGTERM; the manager tells the Live console it stopped.
+TimeoutStopSec=15
+
+# Its state (journal, console session, lock) in /var/lib/kdraigo-om, mode 700.
+StateDirectory=kdraigo-om
+StateDirectoryMode=0700
+UMask=0077
+
+# Nothing else is writable, no privileges to gain, outbound network only.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

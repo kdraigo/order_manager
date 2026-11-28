@@ -1,0 +1,49 @@
+# /etc/kdraigo-om/orders.yaml: where orders go and the limits every order
+# is checked against before it is placed. kdraigo, the AI and the Chart page
+# cannot change this file: only you, on this server.
+
+# binance_futures or bybit_futures, on its own sub-account (never one a bot
+# trades on).
+venue: binance_futures
+# testnet or mainnet. Mainnet also needs KDRAIGO_LIVE_ARMED=1 in
+# /etc/kdraigo-om/env.
+network: testnet
+
+# The exchange key, mode 600:
+#   api_key: ...
+#   api_secret: ...   (for an Ed25519 key, the PEM private key)
+key_file: exchange-key.yaml
+
+# Your AI's orders without asking you, when your switch on kdraigo.com is on
+# too. Off: every order waits for your Confirm.
+auto_allowed: false
+
+# An order you place by hand on the Chart page must come with a stop.
+require_stop: true
+
+limits:
+  # Most lost per trade if the stop fills, USDT; a market's own below.
+  risk_per_trade: 1
+  risk_per_market:
+    BTCUSDT: 2
+  # Largest position value, USDT.
+  max_position_value: 70
+  leverage: 2
+  max_leverage: 3
+  max_open_positions: 3
+  # No new position once today's realized loss reaches this, USDT.
+  max_daily_loss: 3
+  # Fractions: 0.005 is 0.5%.
+  max_entry_gap: 0.005
+  max_limit_gap: 0.02
+  min_stop_gap: 0.003
+  # Optional: refuse a plan paying less than this many times its risk, cap
+  # new positions a day, allow only these markets.
+  min_reward_to_risk: 1.5
+  max_orders_per_day: 6
+  # markets: [BTCUSDT, ETHUSDT, BCHUSDT]
+
+# How far the price may move between your Confirm and placing.
+tolerance:
+  price_drift: 0.003
+  risk_slack: 0.15

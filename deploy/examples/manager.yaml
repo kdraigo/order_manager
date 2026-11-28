@@ -1,0 +1,21 @@
+# /etc/kdraigo-om/manager.yaml: the order manager's own settings.
+# Paths are relative to this file's folder.
+
+# How the Chart page and the Live page show this manager.
+name: bots-1
+
+# The journal (what was placed, so a restart never places twice), the live
+# console session and the one-manager-per-account lock.
+state_dir: /var/lib/kdraigo-om
+
+# The exchange, its key and your limits: see orders.yaml.
+orders: orders.yaml
+
+kdraigo:
+  # endpoint: https://kdraigo.com
+  # telemetry_url: https://api.kdraigo.com
+  # A kdraigo API key made on kdraigo.com/account for this manager:
+  #   key_id: ...
+  #   private_key: ... (hex)
+  # Mode 600, owned by the kdraigo-om user.
+  key_file: kdraigo.key
