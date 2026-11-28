@@ -32,6 +32,10 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
   - optionally, the stop moves to the entry once the first target fills, unless the price is back at the entry or the stop is past it already;
   - a target that could not be placed is placed again;
   - once the position is closed, by its stop, its last target or by hand, whatever still rests on the contract is cancelled (Binance does not cancel one exit when the other fills).
+- **Conditions**, checked on closed bars read from the exchange (up to 4 an order):
+  - cancel a resting limit entry when a bar of a timeframe (5m to 1d) closes above or below a price, or at a chosen time (instead of 24 hours);
+  - close the open position at market when a bar closes beyond a price; the exchange's stop and targets stay until then;
+  - only bars that closed after the order (or the fill) count; they are part of the order you confirm.
 
 kdraigo never sees the exchange key. kdraigo and the AI cannot change your limits: they live in a file on this server.
 
