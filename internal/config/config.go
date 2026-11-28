@@ -26,7 +26,8 @@ type Config struct {
 	// Name is how the Chart page and the Live page show this manager.
 	Name string `yaml:"name"`
 	// StateDir keeps the journal (what was placed, so nothing is placed
-	// twice), the live-console session and the one-manager-per-account lock.
+	// twice), the resting limit entries it follows, the live-console session
+	// and the one-manager-per-account lock.
 	StateDir string `yaml:"state_dir"`
 	// Orders is the orders file: venue, network, the exchange key file,
 	// auto_allowed, require_stop, limits and tolerance.

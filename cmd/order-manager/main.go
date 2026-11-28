@@ -111,6 +111,12 @@ func run(ctx context.Context, path string, check bool, logger *log.Logger) error
 	if err != nil {
 		return fmt.Errorf("the journal: %w", err)
 	}
+	// The limit entries it follows (Milestone 2a): each rests beside its
+	// stop, and the target is placed at the fill, also after a restart.
+	plans, err := ordermanager.OpenPlanBook(filepath.Join(dir, "resting-plans.json"))
+	if err != nil {
+		return fmt.Errorf("the resting plans: %w", err)
+	}
 	oc, key := s.orders, s.kdraigo
 	console, err := ordermanager.OpenConsole(ordermanager.AccountConsoleFile(dir, key.KeyID), func(sessionID string) telemetry.Publisher {
 		return telemetry.NewPublisher(sessionID, s.manager.Kdraigo.TelemetryURL, key.KeyID, key.PrivateKey, oc.Venue, "",
@@ -130,7 +136,8 @@ func run(ctx context.Context, path string, check bool, logger *log.Logger) error
 		WithHost("the order manager " + s.manager.Name).
 		// It reports its state for the Chart page and takes the user's own
 		// orders from it (Slice 2).
-		AsManager(s.manager.Name)
+		AsManager(s.manager.Name).
+		WithPlans(plans)
 
 	logger.Printf("order-manager %s: %q on %s %s, session %s", version, s.manager.Name, oc.Venue, oc.Network, id)
 	exec.Run(ctx)
@@ -163,6 +170,11 @@ func summary(s *setup) string {
 	}
 	if len(l.Markets) > 0 {
 		fmt.Fprintf(&b, "  markets: %s\n", strings.Join(l.Markets, ", "))
+	}
+	if l.MaxLimitGap > 0 {
+		fmt.Fprintf(&b, "  limit entries up to %g%% from the price, each resting beside its stop for 24 hours at most; the target is placed at the fill\n", l.MaxLimitGap*100)
+	} else {
+		fmt.Fprintf(&b, "  limit entries: off (limits.max_limit_gap is 0)\n")
 	}
 	fmt.Fprintf(&b, "  a stop with every order you place by hand: %v; place the AI's orders without asking (with the switch on kdraigo.com): %v\n", oc.StopRequired(), oc.AutoAllowed)
 	return b.String()

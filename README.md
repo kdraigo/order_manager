@@ -20,6 +20,13 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
   - daily loss;
   - orders per day, allowed markets, minimum reward to risk.
 - A journal keeps an order from being placed twice, including across a crash.
+- **Limit entries on Binance**, which holds no stop or target on an order:
+  - the entry rests beside a reduce-only stop for its whole size, so it is protected from the moment it fills, even while the manager is down;
+  - the manager places the target when the entry fills, or as soon as it is back if it was down then;
+  - if the entry is cancelled unfilled, the manager takes the stop back;
+  - an entry that has not filled after 24 hours is cancelled;
+  - the entries it follows are kept in `state_dir/resting-plans.json`, so a restart carries on;
+  - `limits.max_limit_gap` sets how far from the price a limit may rest (0 turns limit entries off).
 
 kdraigo never sees the exchange key. kdraigo and the AI cannot change your limits: they live in a file on this server.
 
