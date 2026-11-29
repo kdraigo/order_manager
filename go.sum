@@ -20,8 +20,8 @@ github.com/hirokisan/bybit/v2 v2.39.0 h1:WvARP9urUd8/9bbZYRMdy+72iXZEeetM8v8oscb
 github.com/hirokisan/bybit/v2 v2.39.0/go.mod h1:VvczE8UADrerS08rJJyil6LFlWSnFfrXnVAZPOXwWIk=
 github.com/jpillora/backoff v1.0.0 h1:uvFg412JmmHBHw7iwprIxkPMI+sGQ4kzOWsMeHnm2EA=
 github.com/jpillora/backoff v1.0.0/go.mod h1:J/6gKK9jxlEcS3zixgDgUAsiuZ7yrSoa/FX5e0EB2j4=
-github.com/kdraigo/dev_sdk v1.14.0 h1:0YNb51vggN3XI3cQj6ZKiZh6yDXT9k0cyQvyRoNYlyo=
-github.com/kdraigo/dev_sdk v1.14.0/go.mod h1:+BUGa/MDQL+buYBib2FYK1vpsTf6Lc4ajzG/tZHZSjw=
+github.com/kdraigo/dev_sdk v1.15.0-rc.1 h1:7wolBEuNiTw6yAJNviVeTa1FNR8pyDAkMhxTEVGaRR4=
+github.com/kdraigo/dev_sdk v1.15.0-rc.1/go.mod h1:+BUGa/MDQL+buYBib2FYK1vpsTf6Lc4ajzG/tZHZSjw=
 github.com/kr/pretty v0.2.0 h1:s5hAObm+yFO5uHYt5dYjxi2rXrsnmRpJx4OYvIWUaQs=
 github.com/kr/pretty v0.2.0/go.mod h1:ipq/a2n7PKx3OHsz4KJII5eveXtPO4qwEXGdVfWzfnI=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=

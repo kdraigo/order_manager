@@ -36,6 +36,13 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
   - cancel a resting limit entry when a bar of a timeframe (5m to 1d) closes above or below a price, or at a chosen time (instead of 24 hours);
   - close the open position at market when a bar closes beyond a price; the exchange's stop and targets stay until then;
   - only bars that closed after the order (or the fill) count; they are part of the order you confirm.
+- **Stop rules**: "when X, move the stop to Y", once each (up to 4 an order):
+  - X: a target fills (one before the last), the price reaches a level or +kR from the fill, or a bar closes
+    above or below a level;
+  - Y: the entry, the entry + fees (about 0.1%), a target's price, or a price;
+  - for example "after target 1, the stop to the entry; after target 2, to target 1";
+  - the stop only ever tightens; a move too near the price waits, and one the price is back past is skipped;
+  - the new stop is placed before the old one is taken back, so the position is never without one.
 
 kdraigo never sees the exchange key. kdraigo and the AI cannot change your limits: they live in a file on this server.
 
