@@ -29,7 +29,7 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
   - `limits.max_limit_gap` sets how far from the price a limit may rest (0 turns limit entries off).
 - **The positions it opens are followed until they are closed** (Binance):
   - several targets (up to 4), each taking its part of the position, for example half, a quarter, and the rest;
-  - optionally, the stop moves to the entry once the first target fills, unless the price is back at the entry or the stop is past it already;
+  - optionally, the stop moves to the entry once the first target fills (with the price back near the entry, once there is room again; a stop past it already stays);
   - a target that could not be placed is placed again;
   - once the position is closed, by its stop, its last target or by hand, whatever still rests on the contract is cancelled (Binance does not cancel one exit when the other fills).
 - **Conditions**, checked on closed bars read from the exchange (up to 4 an order):
@@ -41,8 +41,17 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
     above or below a level;
   - Y: the entry, the entry + fees (about 0.1%), a target's price, or a price;
   - for example "after target 1, the stop to the entry; after target 2, to target 1";
-  - the stop only ever tightens; a move too near the price waits, and one the price is back past is skipped;
+  - the stop only ever tightens; a move too near the price, or one the price is back past, waits until there is room;
   - the new stop is placed before the old one is taken back, so the position is never without one.
+- **A trailing stop** (one an order): after each closed bar of a timeframe (5m to 1d), the stop moves behind the
+  best price since the trail started:
+  - by a distance, a percent, or k × ATR (the "chandelier" stop), or under the lowest low of the last N bars (over
+    the highest high for a short);
+  - from the fill, after a target fills, or once the price reaches a level or +kR;
+  - only tighter, by at least 0.05% of the price; a step within `min_stop_gap` of the price is skipped, and the next
+    bar computes it again;
+  - after the manager was down, the bars it missed are read at once, and the stop lands where it would have been;
+  - with stop rules too, whichever is tightest moves the stop, once a round.
 
 kdraigo never sees the exchange key. kdraigo and the AI cannot change your limits: they live in a file on this server.
 
