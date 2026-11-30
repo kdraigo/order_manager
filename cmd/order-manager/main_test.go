@@ -61,6 +61,7 @@ func TestLoad(t *testing.T) {
 	assert.Contains(t, out, "risk 1 USDT a trade (BTCUSDT 2)")
 	assert.Contains(t, out, "at least 1.5R a plan")
 	assert.Contains(t, out, "at most 6 new positions a day")
+	assert.Contains(t, out, "proposals accepted from: local (", "only your own kdraigo-mcp unless the file adds hosted")
 }
 
 // Real money needs the operator's word in the environment: the program never

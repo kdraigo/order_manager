@@ -9,6 +9,7 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
 - Connects to kdraigo **outbound only**: it listens on no port.
 - Declares itself a live session of kind `order_manager`, with heartbeats, so the Live page and the Chart page see it while it runs.
 - When your AI proposes an order from one of your position drawings:
+  - your AI is your own `kdraigo-mcp` (Claude Code, Claude Desktop), or, if you allow it, a browser AI: claude.ai or ChatGPT through kdraigo's connector, on a computer or a phone (see "Who may propose");
   - kdraigo reads the drawing and sends the plan here;
   - the manager builds the exact order on **this account's** numbers (price, contract rules, balance, positions) and **your limits in this server's file**;
   - you confirm it on kdraigo.com or in Telegram;
@@ -19,7 +20,7 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
   - open positions;
   - daily loss;
   - orders per day, allowed markets, minimum reward to risk.
-- A journal keeps an order from being placed twice, including across a crash.
+- A journal keeps an order from being placed twice, including across a crash. It also records each proposal the manager built and where it came from: it places a confirmed proposal only if it built it.
 - **Limit entries on Binance**, which holds no stop or target on an order:
   - the entry rests beside a reduce-only stop for its whole size, so it is protected from the moment it fills, even while the manager is down;
   - the manager places the target when the entry fills, or as soon as it is back if it was down then;
@@ -52,6 +53,21 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
     bar computes it again;
   - after the manager was down, the bars it missed are read at once, and the stop lands where it would have been;
   - with stop rules too, whichever is tightest moves the stop, once a round.
+
+## Who may propose
+
+`accept_proposals_from` in `orders.yaml` lists where your AI's proposals may come from:
+
+| Value | Who | |
+|---|---|---|
+| `local` | your own `kdraigo-mcp` (Claude Code, Claude Desktop) or a script with your kdraigo key | the default |
+| `hosted` | a browser AI: claude.ai or ChatGPT through kdraigo's connector, on a computer or a phone | add it to allow it |
+
+- Left out, it is `[local]`. Your own orders from the Chart page are always taken.
+- A proposal from an origin not listed is refused before anything is built, with words your AI can repeat.
+- The manager checks the origin again before it places, and places only what it built itself.
+- A browser AI's order always waits for your Confirm, even with `auto_allowed` on.
+- Change it on this server, then restart the manager. kdraigo and the AI cannot change it.
 
 kdraigo never sees the exchange key. kdraigo and the AI cannot change your limits: they live in a file on this server.
 

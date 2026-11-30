@@ -21,6 +21,15 @@ auto_allowed: false
 # An order you place by hand on the Chart page must come with a stop.
 require_stop: true
 
+# Where your AI's proposals may come from:
+#   local:  your own kdraigo-mcp (Claude Code, Claude Desktop) or script;
+#   hosted: a browser AI, claude.ai or ChatGPT through kdraigo's connector,
+#           on a computer or a phone. Each such order still waits for your
+#           Confirm, even with auto_allowed on.
+# Your own orders from the Chart page are always taken. Restart the manager
+# after a change.
+accept_proposals_from: [local]
+
 limits:
   # Most lost per trade if the stop fills, USDT; a market's own below.
   risk_per_trade: 1

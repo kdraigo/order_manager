@@ -177,5 +177,6 @@ func summary(s *setup) string {
 		fmt.Fprintf(&b, "  limit entries: off (limits.max_limit_gap is 0)\n")
 	}
 	fmt.Fprintf(&b, "  a stop with every order you place by hand: %v; place the AI's orders without asking (with the switch on kdraigo.com): %v\n", oc.StopRequired(), oc.AutoAllowed)
+	fmt.Fprintf(&b, "  proposals accepted from: %s (hosted is a browser AI: claude.ai, ChatGPT; its orders always wait for your yes)\n", strings.Join(oc.AcceptsFrom(), ", "))
 	return b.String()
 }
