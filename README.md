@@ -37,6 +37,14 @@ It is [dev_sdk](https://github.com/kdraigo/dev_sdk)'s `ordermanager` run on its 
   - cancel a resting limit entry when a bar of a timeframe (5m to 1d) closes above or below a price, or at a chosen time (instead of 24 hours);
   - close the open position at market when a bar closes beyond a price; the exchange's stop and targets stay until then;
   - only bars that closed after the order (or the fill) count; they are part of the order you confirm.
+- **Armed entries** (arm on close, from your AI's proposals): a confirmed limit order that waits for a bar's close,
+  with nothing on the exchange until then:
+  - a short arms on a 5m–1d close below a level, with its limit at or above it (the retest); a long on a close above,
+    with its limit at or below it;
+  - once the bar closes, the manager checks the order again (your limits, the account, the limit resting rather than
+    filling at once) and places the limit with its stop, as any limit entry; a failed check ends it unplaced;
+  - it waits 7 days at most, or until a time you set; another order opening on the contract ends it;
+  - the size is fixed when you confirm; you can cancel it from the Chart page, or your AI can propose that.
 - **Stop rules**: "when X, move the stop to Y", once each (up to 4 an order):
   - X: a target fills (one before the last), the price reaches a level or +kR from the fill, or a bar closes
     above or below a level;
