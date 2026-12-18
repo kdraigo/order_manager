@@ -140,7 +140,10 @@ func run(ctx context.Context, path string, check bool, logger *log.Logger) error
 		// It reports its state for the Chart page and takes the user's own
 		// orders from it (Slice 2).
 		AsManager(s.manager.Name).
-		WithPlans(plans)
+		WithPlans(plans).
+		// Its state carries its limits, and whether the account may trade
+		// TradFi perpetuals, checked every hour (agent feedback F7).
+		WithTradFi(ordermanager.LiveTradFi(oc, s.keys))
 
 	logger.Printf("order-manager %s: %q on %s %s, session %s", version, s.manager.Name, oc.Venue, oc.Network, id)
 	exec.Run(ctx)
