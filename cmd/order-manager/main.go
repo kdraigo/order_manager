@@ -21,6 +21,7 @@ import (
 
 	"github.com/kdraigo/dev_sdk/exchange/live"
 	"github.com/kdraigo/dev_sdk/ordermanager"
+	"github.com/kdraigo/dev_sdk/orderplan"
 	"github.com/kdraigo/dev_sdk/telemetry"
 	"github.com/kdraigo/dev_sdk/types"
 	"github.com/kdraigo/order_manager/internal/config"
@@ -179,6 +180,8 @@ func summary(s *setup) string {
 	}
 	if l.MaxLimitGap > 0 {
 		fmt.Fprintf(&b, "  limit entries up to %g%% from the price, each resting beside its stop for 24 hours at most; the target is placed at the fill\n", l.MaxLimitGap*100)
+		fmt.Fprintf(&b, "  armed entries (arm on a bar's close) wait for their bar %g hours unless the order names a time (%g days at most)\n",
+			orderplan.DefaultArmWait.Hours(), orderplan.MaxConditionWait.Hours()/24)
 	} else {
 		fmt.Fprintf(&b, "  limit entries: off (limits.max_limit_gap is 0)\n")
 	}

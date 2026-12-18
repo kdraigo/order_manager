@@ -66,6 +66,7 @@ func TestLoad(t *testing.T) {
 	assert.Contains(t, out, "at least 1.5R a plan")
 	assert.Contains(t, out, "at most 6 new positions a day")
 	assert.Contains(t, out, "proposals accepted from: local (", "only your own kdraigo-mcp unless the file adds hosted")
+	assert.Contains(t, out, "armed entries (arm on a bar's close) wait for their bar 48 hours unless the order names a time (7 days at most)\n")
 }
 
 // Real money needs the operator's word in the environment: the program never
