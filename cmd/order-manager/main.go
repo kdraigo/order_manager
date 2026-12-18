@@ -19,8 +19,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/kdraigo/dev_sdk/exchange/live"
 	"github.com/kdraigo/dev_sdk/ordermanager"
 	"github.com/kdraigo/dev_sdk/telemetry"
+	"github.com/kdraigo/dev_sdk/types"
 	"github.com/kdraigo/order_manager/internal/config"
 )
 
@@ -89,6 +91,7 @@ func run(ctx context.Context, path string, check bool, logger *log.Logger) error
 	}
 	if check {
 		fmt.Print(summary(s))
+		fmt.Print(tradFiLine(ctx, s))
 		return nil
 	}
 	dir := s.manager.StateDir
@@ -179,4 +182,32 @@ func summary(s *setup) string {
 	fmt.Fprintf(&b, "  a stop with every order you place by hand: %v; place the AI's orders without asking (with the switch on kdraigo.com): %v\n", oc.StopRequired(), oc.AutoAllowed)
 	fmt.Fprintf(&b, "  proposals accepted from: %s (hosted is a browser AI: claude.ai, ChatGPT; its orders always wait for your yes)\n", strings.Join(oc.AcceptsFrom(), ", "))
 	return b.String()
+}
+
+// tradFiAccess is live.TradFiAccess; a test stands in for it.
+var tradFiAccess = live.TradFiAccess
+
+// tradFiLine is what --check says of Binance's TradFi perpetuals (gold, oil,
+// stocks, ETFs): whether the account signed the agreement they need (wiki bug
+// #95). It sends Binance a test order, which is never matched, and changes
+// nothing on the account.
+func tradFiLine(ctx context.Context, s *setup) string {
+	oc := s.orders
+	if oc.Venue != "binance_futures" {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	const what = "  TradFi perpetuals (gold, oil, stocks, ETFs): "
+	sym, err := tradFiAccess(ctx, oc.Environment(), types.Credentials{APIKey: s.keys.APIKey, APISecret: s.keys.APISecret})
+	switch {
+	case err == nil:
+		return what + "open to this account (a test order on " + sym + " passed)\n"
+	case errors.Is(err, live.ErrTradFiAgreement):
+		return what + "NOT open: " + err.Error() + "\n"
+	case errors.Is(err, live.ErrNoTradFi):
+		return what + "none listed on " + oc.Network + "\n"
+	default:
+		return what + "could not be checked (" + err.Error() + ")\n"
+	}
 }

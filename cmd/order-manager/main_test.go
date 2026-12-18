@@ -1,12 +1,16 @@
 package main
 
 import (
+	"context"
 	"crypto/ed25519"
 	"encoding/hex"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/kdraigo/dev_sdk/exchange/live"
+	"github.com/kdraigo/dev_sdk/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -86,4 +90,36 @@ func TestLoadRefuses(t *testing.T) {
 	require.NoError(t, os.WriteFile(path, []byte("state_dir: s\norders: orders.yaml\nkdraigo:\n  key_file: kdraigo.key\n"), 0o644))
 	_, err = load(path)
 	assert.ErrorContains(t, err, "name is not set")
+}
+
+// --check says whether the account may trade Binance's TradFi perpetuals
+// (wiki bug #95), with the key from the orders file.
+func TestTradFiLine(t *testing.T) {
+	s, err := load(files(t, "testnet"))
+	require.NoError(t, err)
+	var answer error
+	var got types.Credentials
+	var env types.Environment
+	defer func(f func(context.Context, types.Environment, types.Credentials) (string, error)) { tradFiAccess = f }(tradFiAccess)
+	tradFiAccess = func(_ context.Context, e types.Environment, c types.Credentials) (string, error) {
+		env, got = e, c
+		return "XAUUSDT", answer
+	}
+	ctx := context.Background()
+
+	assert.Equal(t, "  TradFi perpetuals (gold, oil, stocks, ETFs): open to this account (a test order on XAUUSDT passed)\n", tradFiLine(ctx, s))
+	assert.Equal(t, types.Credentials{APIKey: "a", APISecret: "s"}, got)
+	assert.Equal(t, types.EnvTestBinanceFutures, env)
+
+	answer = live.ErrTradFiAgreement
+	assert.Contains(t, tradFiLine(ctx, s), "NOT open: this account has not signed Binance's TradFi-Perps agreement")
+
+	answer = live.ErrNoTradFi
+	assert.Equal(t, "  TradFi perpetuals (gold, oil, stocks, ETFs): none listed on testnet\n", tradFiLine(ctx, s))
+
+	answer = errors.New("server time: timeout")
+	assert.Contains(t, tradFiLine(ctx, s), "could not be checked (server time: timeout)")
+
+	s.orders.Venue = "bybit_futures"
+	assert.Empty(t, tradFiLine(ctx, s), "Binance only")
 }
